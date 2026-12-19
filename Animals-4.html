@@ -78,13 +78,14 @@ h1,h2,p{margin:0}
 header{width:94%;display:flex;align-items:center;flex-direction:column;flex:0 0 19em;justify-content:space-evenly}
 header h1,.result h1{font:400 7.15em/1.05 var(--title);color:#fffef0;text-shadow:0 .075em .01em #075540,0 .1em .1em #02302c;paint-order:stroke fill;-webkit-text-stroke:.09em #074b38;text-align:center}
 .bar{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#fff;gap:1.2em}
-.switch,#count,#prompt,.ribbon{border-radius:4em;display:flex;align-items:center;justify-content:center;background:#003d36e8;box-shadow:0 .1em .15em #032c293b,inset 0 0 0 .06em #fff4}
+.switch,#count,.unit-label,#prompt,.ribbon{border-radius:4em;display:flex;align-items:center;justify-content:center;background:#003d36e8;box-shadow:0 .1em .15em #032c293b,inset 0 0 0 .06em #fff4}
 .switch{justify-self:start;padding:.33em;gap:.3em}
 .switch button{font-size:2.6em;font-weight:600;padding:.24em .85em .28em;line-height:1.18;border-radius:1em}
 .switch [aria-pressed=true]{background:linear-gradient(#fff783,#ffbb24);color:#68340d;box-shadow:inset 0 .05em .09em white,0 .08em #8b3a17}
-#count{justify-self:end;font:400 2.85em/1.2 var(--title);padding:.2em .8em;gap:.34em}
+#count,.unit-label{justify-self:end;font:400 2.85em/1.2 var(--title);padding:.2em .8em;gap:.34em}
+.unit-label{justify-self:start}
 #count i{height:.8em;width:2px;background:#fff6;margin:0 .14em}
-#count svg{color:#ffdc3a}
+#count svg,.unit-label svg{color:#ffdc3a}
 #prompt{font-size:2.85em;font-weight:550;padding:.2em 1.2em;line-height:1.18;text-align:center}
 #prompt.bad{background:#a91f44}
 .grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));flex:1;min-height:0;width:min(94%,156em);gap:2.45em 2.2em}
@@ -138,12 +139,6 @@ footer{display:flex;justify-content:center;align-items:center;flex:0 0 12em;widt
 .n3:nth-child(2) .animal:nth-child(1){--x:50%;--y:74%}
 .n3:nth-child(2) .animal:nth-child(2){--x:27%;--y:36%}
 .n3:nth-child(2) .animal:nth-child(3){--x:73%;--y:36%}
-.n5 .animal{width:32%;height:32%}
-.n5 .animal:nth-child(1){--x:50%;--y:22%}
-.n5 .animal:nth-child(2){--x:80%;--y:42%}
-.n5 .animal:nth-child(3){--x:20%;--y:42%}
-.n5 .animal:nth-child(4){--x:68%;--y:75%}
-.n5 .animal:nth-child(5){--x:32%;--y:75%}
 .animal.found{background:#e2ff99;box-shadow:0 0 0 .65em #38c24d,0 0 0 1.1em white;animation:pop .32s ease-out}
 .animal.miss,.animal.soft{opacity:.38;filter:grayscale(.45)}
 .animal.miss:after{content:"×";color:#a1161f;background:white;font-size:4em;position:absolute;bottom:0;right:.3em;border-radius:50%;width:1em;font-weight:600;line-height:1}
@@ -184,7 +179,7 @@ dialog .round{position:absolute;top:.65em;right:.7em;font-size:1.15em}
  .match .slot,.write .slot,.slot,.word{font-size:2.44em}
  .playarea{gap:3em}
  header h1{font-size:5.8em}
- #prompt,.switch button,#count{font-size:2.1em}
+ #prompt,.switch button,#count,.unit-label{font-size:2.1em}
 }
 @media(max-aspect-ratio:4/5){
  body{display:block}
@@ -206,7 +201,7 @@ dialog .round{position:absolute;top:.65em;right:.7em;font-size:1.15em}
  header h1{font-size:5.74em;position:absolute;top:.90em}
  .bar{grid-template-columns:1fr 1fr;gap:1em}
  #prompt{grid-row:2;grid-column:1/-1;justify-self:center;font-size:4.2em}
- #count,.switch button{font-size:3.74em}
+ #count,.switch button,.unit-label{font-size:3.74em}
  .grid{grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:2.3em 2em}
  .tile{gap:.7em}
  .tile .photo{border-radius:3em}
@@ -285,7 +280,8 @@ dialog .round{position:absolute;top:.65em;right:.7em;font-size:1.15em}
 <script>'use strict';
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
 const stage=$('#stage'),tools=$('#tools'),dialog=$('#dialog');
-const sets=['giraffe monkey dolphin seal lizard whale hippo crocodile'.split(' '),'elephant panda parrot koala kangaroo emu tiger lion bear wolf'.split(' ')];
+const unit7a=Object.freeze('giraffe monkey dolphin seal lizard whale hippo crocodile'.split(' '));
+const sets=[unit7a,'elephant panda parrot koala kangaroo emu tiger lion bear wolf'.split(' ')];
 const phrase=w=>'I can see '+(/^[aeiou]/.test(w)?'an ':'a ')+w+'!';
 const icons={
  home:'<path d="M2 11 12 2l10 9m-17-1v11h5v-7h4v7h5V10"/>',
@@ -357,7 +353,8 @@ function help(){
  write:['Напишите названия','Впишите по одному английскому слову под каждой картинкой. Чтобы услышать подсказку, нажмите на животное.','Нажмите <b>Check</b>. Зелёная галочка отмечает верный ответ. Исправьте выделенные слова и проверьте снова.'],
  play:['Найдите пару','На двух полях совпадает только одно животное. Назовите его по-английски и нажмите на любую из двух картинок.','В каждом из 10 раундов за верный первый ответ вы получаете звезду. Цель — собрать хотя бы 5 звёзд. После ошибки можно доиграть раунд.','Проговорите предложение, послушайте образец и нажмите <b>Next</b>.']};
  let [title,...lines]=texts[mode];
- dialog.innerHTML=round('close','close','Закрыть')+'<h2 id="modalHeading">'+title+'</h2>'+lines.map(l=>'<p>'+l+'</p>').join('')+'<div class="footnote"><b>Set 1</b> · 8 слов из Unit 7a<br><b>Set 2</b> · ещё 10 животных из Module 4</div>';
+ const words=mode==='play'?'<b>Unit 7a</b><br>'+unit7a.join(', '):'<b>Set 1</b> · 8 слов из Unit 7a<br><b>Set 2</b> · ещё 10 животных из Module 4';
+ dialog.innerHTML=round('close','close','Закрыть')+'<h2 id="modalHeading">'+title+'</h2>'+lines.map(l=>'<p>'+l+'</p>').join('')+'<div class="footnote">'+words+'</div>';
  if(['match','write','play'].includes(mode))dialog.insertAdjacentHTML('beforeend',btn('restart',ico('again')+'Начать заново','restart'));
  dialog.showModal();
 }
@@ -368,9 +365,8 @@ function menu(){
  stage.innerHTML='<div class="welcome"><div class="logo"><div class="tag">'+ico('paw')+' SPOTLIGHT 4 '+ico('paw')+'</div><h1 aria-label="'+title+'">'+[...title].map((x,i)=>'<span aria-hidden="true" style="--lift:'+Math.pow(i-(title.length-1)/2,2)*.034+'em;--tilt:'+(i-(title.length-1)/2)*3+'deg">'+x+'</span>').join('')+'</h1></div><div class="choices">'+links.map(([a,t,i])=>gold(a,t,i)).join('')+'</div></div><div class="cast leftcast">'+pic(primary?'giraffe':'panda')+'</div><div class="cast rightcast">'+pic(primary?'tiger':'elephant')+'</div>';
 }
 function selector(){
- let tabs=['Set 1','Set 2'];if(mode==='play')tabs.push('All');
- let active=mode==='play'?game.set:pack;
- return '<div class="switch" aria-label="Animal sets">'+tabs.map((t,i)=>btn('pack:'+i,t,'',t,'aria-pressed="'+(i===active)+'"')).join('')+'</div>';
+ if(mode==='play')return '<div class="unit-label">'+ico('paw')+' Unit 7a</div>';
+ return '<div class="switch" aria-label="Animal sets">'+['Set 1','Set 2'].map((t,i)=>btn('pack:'+i,t,'',t,'aria-pressed="'+(i===pack)+'"')).join('')+'</div>';
 }
 function heading(t,sub){
  return '<header><h1>'+t+'</h1><div class="bar">'+selector()+'<div id="prompt" data-base="'+sub+'">'+sub+'</div><div id="count"></div></div></header>'
@@ -455,19 +451,19 @@ function finalRow(){
  $('footer').innerHTML=btn('reset',ico('again')+'Again','mini')+gold('swap','Set '+(pack===0?'2':'1'),'next')+btn(mode==='match'?'write':'play',mode==='match'?'Write':'Play','mini');
 }
 
-function makeGame(set){
- const pool=set===2?sets.flat():sets[set];
- let targets=shuffle(pool);
- while(targets.length<10)targets.push(...shuffle(pool).filter(w=>w!==targets.at(-1)).slice(0,10-targets.length));
- const rounds=targets.slice(0,10).map((w,i)=>{
- const n=i<4?3:i<8?4:pool.length>8?5:4,rest=shuffle(pool.filter(x=>x!==w));
+function makeGame(){
+ const targets=shuffle(unit7a);
+ const extras=shuffle(unit7a.filter(w=>w!==targets.at(-1)));
+ targets.push(...extras.slice(0,10-targets.length));
+ const rounds=targets.map((w,i)=>{
+ const n=i<4?3:4,rest=shuffle(unit7a.filter(x=>x!==w));
  const sides=[shuffle([w,...rest.slice(0,n-1)]),shuffle([w,...rest.slice(n-1,n*2-2)])];
  return {w,sides,bad:new Set(),found:false};
  });
- return {rounds,set,i:0,points:0}
+ return {rounds,i:0,points:0}
 }
 function play(){
- const g=game??=makeGame(pack),q=g.rounds[g.i];
+ const g=game??=makeGame(),q=g.rounds[g.i];
  if(!q){results();return}
  stage.innerHTML=heading('Find the pair!',q.found?'Say it out loud!':'Which animal is on both sides?')+
  '<div class="playarea">'+q.sides.map((s,j)=>'<div class="disc n'+s.length+'">'+s.map((w,k)=>btn('animal:'+(j*10+k),pic(w),'animal'+(q.found?(w===q.w?' found':' soft'):q.bad.has(w)?' miss':''),'Animal '+(k+1)+(j?' on the right':' on the left'))).join('')+'</div>').join('')+'</div>'+
@@ -485,12 +481,11 @@ function choose(n){
 }
 function results(){
  let g=game,win=g.points>=5;
- stage.innerHTML='<div class="result"><div class="prize">'+pic(win?'monkey':'bear')+'</div><h1>'+(win?'Well done!':'Keep practising!')+'</h1><div class="tally">'+ico('star')+' '+g.points+' / 10</div><div class="stars">'+g.rounds.map(q=>'<span class="'+(!q.bad.size?'lit':'')+'">'+ico('star')+'</span>').join('')+'</div><p>'+(win?'You reached the goal!':'Try for 5 stars!')+'</p><footer>'+gold('reset','Play again','again')+btn('home','Home','mini')+'</footer></div>';
+ stage.innerHTML='<div class="result"><div class="prize">'+pic(win?'monkey':'hippo')+'</div><h1>'+(win?'Well done!':'Keep practising!')+'</h1><div class="tally">'+ico('star')+' '+g.points+' / 10</div><div class="stars">'+g.rounds.map(q=>'<span class="'+(!q.bad.size?'lit':'')+'">'+ico('star')+'</span>').join('')+'</div><p>'+(win?'You reached the goal!':'Try for 5 stars!')+'</p><footer>'+gold('reset','Play again','again')+btn('home','Home','mini')+'</footer></div>';
  if(win){fx('win');burst()}
 }
 function change(name){
  stop();clearTimeout(feedbackTimer);mode=name;$('#status').textContent='';
- if(mode==='play'&&!game)game=makeGame(pack);
  document.body.dataset.mode=mode;controlBar();stage.className=mode;
  if(mode==='home'||mode==='practice')menu();else ({learn,match,write,play})[mode]();
  window.scrollTo(0,0)
@@ -498,7 +493,7 @@ function change(name){
 function action(raw,el){
  let [a,num]=raw.split(':'),i=Number(num);
  if(['home','learn','practice','match','write','play'].includes(a)){
- if(a==='play'&&game&&(game.i===10||game.set!==pack&&game.set!==2))game=null;
+ if(a==='play'&&game?.i===10)game=null;
  fx('tap');change(a);return
  }
  if(a==='help'){stop();help();return}
@@ -509,14 +504,13 @@ function action(raw,el){
  if(a==='reset'){
  if(mode==='match')matches[pack]=null;
  if(mode==='write')writes[pack]=null;
- if(mode==='play')game=makeGame(game.set);
+ if(mode==='play')game=null;
  change(mode);return
  }
  if(a==='pack'||a==='swap'){
  const dest=a==='swap'?1-pack:i;
- if(dest===(mode==='play'?game.set:pack))return;
- if(mode==='play')game=makeGame(dest);
- if(dest!==2)pack=dest;
+ if(mode==='play'||dest===pack||!sets[dest])return;
+ pack=dest;
  change(mode);return
  }
  if(mode==='learn')learnAction(a,i);
